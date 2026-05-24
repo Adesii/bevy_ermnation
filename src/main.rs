@@ -15,11 +15,12 @@ use bevy::{
     camera::{RenderTarget, visibility::RenderLayers},
     color::palettes::css::BLACK,
     image::ImageSamplerDescriptor,
+    log,
     prelude::*,
     render::render_resource::{
         Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
     },
-    window::WindowResized,
+    window::{PrimaryWindow, WindowResized},
 };
 
 fn main() -> AppExit {
@@ -81,8 +82,9 @@ impl Plugin for AppPlugin {
         app.configure_sets(Update, PausableSystems.run_if(in_state(Pause(false))));
 
         // Spawn the main camera.
+        app.insert_resource(InGameCameraCoords(Vec2::ZERO));
         app.add_systems(Startup, spawn_camera);
-        app.add_systems(Update, fit_canvas);
+        app.add_systems(Update, (fit_canvas, get_in_game_camera_coords));
     }
 }
 
@@ -115,6 +117,9 @@ const RES_HEIGHT: u32 = 270;
 
 /// Render layers for high-resolution rendering.
 const HIGH_RES_LAYERS: RenderLayers = RenderLayers::layer(1);
+
+#[derive(Resource)]
+struct InGameCameraCoords(Vec2);
 
 /// Camera that renders the pixel-perfect world to the [`Canvas`].
 #[derive(Component)]
@@ -182,4 +187,22 @@ fn fit_canvas(
         let v_scale = window_resized.height / RES_HEIGHT as f32;
         projection.scale = 1. / h_scale.min(v_scale).round();
     }
+}
+
+fn get_in_game_camera_coords(
+    window: Single<&Window, With<PrimaryWindow>>,
+    mut ingamecamera_coords: ResMut<InGameCameraCoords>,
+) {
+    let cursor_position = match window.cursor_position() {
+        Some(position) => position,
+        None => {
+            return;
+        }
+    };
+    ingamecamera_coords.0 =
+        (cursor_position / window.size()) * Vec2::new(RES_WIDTH as f32, RES_HEIGHT as f32);
+}
+
+pub fn world_to_screen(coords: Vec2, window: &Window) -> Vec2 {
+    (coords / window.size()) * Vec2::new(RES_WIDTH as f32, RES_HEIGHT as f32)
 }
