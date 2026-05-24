@@ -20,8 +20,10 @@ use bevy::{
     render::render_resource::{
         Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
     },
-    window::{PrimaryWindow, WindowResized},
+    window::{PrimaryWindow, WindowResized, WindowResolution},
 };
+
+use crate::theme::palette::{BACKGROUND, BACKGROUND_DARK};
 
 fn main() -> AppExit {
     App::new().add_plugins(AppPlugin).run()
@@ -45,6 +47,7 @@ impl Plugin for AppPlugin {
                     primary_window: Window {
                         title: "Bevy Ermnation".to_string(),
                         fit_canvas_to_parent: true,
+                        resolution: WindowResolution::new(RES_WIDTH * 6, RES_HEIGHT * 6),
                         ..default()
                     }
                     .into(),
@@ -52,7 +55,6 @@ impl Plugin for AppPlugin {
                 })
                 .set(ImagePlugin {
                     default_sampler: ImageSamplerDescriptor::nearest(),
-                    ..default()
                 }),
         );
 
@@ -110,13 +112,15 @@ struct Pause(pub bool);
 struct PausableSystems;
 
 /// In-game resolution width.
-const RES_WIDTH: u32 = 480;
+const RES_WIDTH: u32 = 480 / 2;
 
 /// In-game resolution height.
-const RES_HEIGHT: u32 = 270;
+const RES_HEIGHT: u32 = 270 / 2;
 
 /// Render layers for high-resolution rendering.
 const HIGH_RES_LAYERS: RenderLayers = RenderLayers::layer(1);
+/// Render Layers for low-resolution rendering (the pixel-perfect world).
+const LOW_RES_LAYERS: RenderLayers = RenderLayers::layer(0);
 
 #[derive(Resource)]
 struct InGameCameraCoords(Vec2);
@@ -162,7 +166,7 @@ fn spawn_camera(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         Camera2d,
         Camera {
             order: -1,
-            clear_color: ClearColorConfig::Custom(BLACK.into()),
+            clear_color: ClearColorConfig::Custom(BACKGROUND_DARK),
             ..default()
         },
         RenderTarget::Image(image_handle.clone().into()),
@@ -170,6 +174,48 @@ fn spawn_camera(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         InGameCamera,
         RenderLayers::layer(0),
     ));
+    commands.spawn((
+        Sprite {
+            color: BACKGROUND,
+            custom_size: Some(Vec2::new(RES_HEIGHT as f32 - 8., RES_HEIGHT as f32 - 8.)),
+            ..default()
+        },
+        Transform::from_xyz(0., 0., -100.),
+        LOW_RES_LAYERS,
+    ));
+    commands.spawn((
+        Sprite {
+            color: BACKGROUND,
+            custom_size: Some(Vec2::new(
+                (RES_WIDTH - RES_HEIGHT) as f32 / 2. - 4.,
+                RES_HEIGHT as f32 - 8.,
+            )),
+            ..default()
+        },
+        Transform::from_xyz(
+            (-(RES_WIDTH as f32) / 2.) + (RES_WIDTH - RES_HEIGHT) as f32 / 4. + 2.,
+            0.,
+            -100.,
+        ),
+        LOW_RES_LAYERS,
+    ));
+    commands.spawn((
+        Sprite {
+            color: BACKGROUND,
+            custom_size: Some(Vec2::new(
+                (RES_WIDTH - RES_HEIGHT) as f32 / 2. - 4.,
+                RES_HEIGHT as f32 - 8.,
+            )),
+            ..default()
+        },
+        Transform::from_xyz(
+            ((RES_WIDTH as f32) / 2.) - (RES_WIDTH - RES_HEIGHT) as f32 / 4. - 2.,
+            0.,
+            -100.,
+        ),
+        LOW_RES_LAYERS,
+    ));
+
     commands.spawn((Sprite::from_image(image_handle), Canvas, HIGH_RES_LAYERS));
 
     commands.spawn((Camera2d, Msaa::Off, OuterCamera, HIGH_RES_LAYERS));

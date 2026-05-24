@@ -1,4 +1,5 @@
 use bevy::camera::RenderTarget;
+use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::RenderLayers;
 use bevy::color::palettes::css::{BLACK, WHITE};
 use bevy::ecs::system::IntoResult;
@@ -8,11 +9,16 @@ use bevy::ui::prelude::*;
 use bevy::window::PrimaryWindow;
 use bevy::{log, prelude::*};
 
-use crate::{HIGH_RES_LAYERS, InGameCamera, InGameCameraCoords};
+use crate::theme::palette::{BUTTON_TEXT, LABEL_TEXT};
+use crate::{HIGH_RES_LAYERS, InGameCamera, InGameCameraCoords, OuterCamera, theme};
 
 #[derive(Component, Reflect, Debug)]
 #[reflect(Component)]
 struct MoneyText(f32);
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+struct MoneyCounter;
 
 #[derive(Resource)]
 pub struct Money(u64);
@@ -42,35 +48,39 @@ fn add_money(mut money: ResMut<Money>, mut messages: MessageReader<MoneyAddedEve
 fn send_money_added_event(
     pointer_click: On<Pointer<Click>>,
     mut commands: Commands,
-    window: Single<&Window, With<PrimaryWindow>>,
-    camera: Single<(&Camera, &GlobalTransform), With<InGameCamera>>,
+    // window: Single<&Window, With<PrimaryWindow>>,
+    camera: Single<(&Camera, &GlobalTransform), With<OuterCamera>>,
 ) {
     let point = pointer_click.pointer_location.clone();
-    let point_position = crate::world_to_screen(point.position, &window);
+    let point_position = camera
+        .0
+        .viewport_to_world_2d(camera.1, point.position)
+        .unwrap_or_default();
+    // log::info!("Pointer clicked at: {point_position}");
+    //
 
-    if point_position.x >= 100.
-        && point_position.x < 280.
-        && point_position.y >= 100.
-        && point_position.y < 180.
+    if point_position.x >= -50.
+        && point_position.x < 50.
+        && point_position.y >= -50.
+        && point_position.y < 50.
     {
         log::info!("Clicked in game world, adding money");
         commands.write_message(MoneyAddedEvent(1));
+        let random_offset = Vec2::new(
+            (rand::random::<f32>() - 0.5) * 10.,
+            (rand::random::<f32>() - 0.5) * 10.,
+        );
         commands.spawn((
             Text2d::new("+1"),
             TextFont::default().with_font_size(24.),
             Text2dShadow {
-                color: BLACK.into(),
+                color: LABEL_TEXT,
                 offset: Vec2::new(1., -1.),
             },
+            TextColor(BUTTON_TEXT),
             MoneyText(0.),
-            Transform::from_translation(
-                camera
-                    .0
-                    .viewport_to_world_2d(camera.1, point_position)
-                    .unwrap_or_default()
-                    .extend(3.),
-            )
-            .with_scale(Vec3::splat(0.3)),
+            Transform::from_translation((point_position + random_offset).extend(100.))
+                .with_scale(Vec3::splat(0.15)),
             HIGH_RES_LAYERS,
         ));
         return;
@@ -79,14 +89,23 @@ fn send_money_added_event(
 }
 fn money_counter_widget(mut commands: Commands, money: Res<Money>) {
     commands.spawn((
-        Text::new(format!("Erms: {}", money.0)),
-        TextFont::from_font_size(24.),
-        TextColor::WHITE,
-        Transform::from_translation(Vec3::new(10., 10., 0.)),
+        Text2d::new(format!("Erms: {}", money.0)),
+        TextFont::from_font_size(48.),
+        TextColor(BUTTON_TEXT),
+        Text2dShadow {
+            color: LABEL_TEXT,
+            offset: Vec2::new(3., -3.),
+        },
+        MoneyCounter,
+        Transform::from_translation(Vec3::new(0., -60., 0.)).with_scale(Vec3::splat(0.15)),
+        HIGH_RES_LAYERS,
     ));
 }
 
-fn update_money_counter_widget(mut query: Query<&mut Text>, money: Res<Money>) {
+fn update_money_counter_widget(
+    mut query: Query<&mut Text2d, With<MoneyCounter>>,
+    money: Res<Money>,
+) {
     for mut text in query.iter_mut() {
         text.0 = format!("Erms: {}", money.0);
     }

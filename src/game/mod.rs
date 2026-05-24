@@ -2,13 +2,44 @@ use bevy::prelude::*;
 
 pub mod money;
 
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+struct SpinThing(f32);
 pub(super) fn plugin(app: &mut App) {
     app.add_plugins(money::plugin);
     app.add_systems(Startup, startup);
+    app.add_systems(Update, (spin_things, jump_spin_thing_when_money_added));
 }
-fn startup(mut commands: Commands) {
+fn startup(mut commands: Commands, asset_server: Res<AssetServer>) {
     commands.spawn((
-        Sprite::sized(Vec2::splat(32.)),
+        Sprite {
+            custom_size: Some(Vec2::splat(32.)),
+            image: asset_server.load("images/erm.png"),
+            ..Default::default()
+        },
         Transform::from_rotation(Quat::from_axis_angle(Vec3::Z, 32.)),
+        SpinThing(1.),
     ));
+}
+
+fn spin_things(
+    mut spin_things: Query<(&mut Transform, &mut SpinThing), With<SpinThing>>,
+    time: Res<Time>,
+) {
+    for (mut transform, mut spin_thing) in &mut spin_things {
+        transform.rotate(Quat::from_axis_angle(Vec3::Z, time.delta_secs() * 5.));
+        transform.scale = Vec3::splat(spin_thing.0);
+        spin_thing.0 = (spin_thing.0 - (1.0 * time.delta_secs())).max(1.0);
+    }
+}
+
+fn jump_spin_thing_when_money_added(
+    mut spin_things: Query<&mut SpinThing>,
+    mut messages: MessageReader<money::MoneyAddedEvent>,
+) {
+    for _ in messages.read() {
+        for mut spin_thing in &mut spin_things {
+            spin_thing.0 = 1.5;
+        }
+    }
 }
