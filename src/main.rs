@@ -261,6 +261,26 @@ fn spawn_camera(
     commands.spawn((Sprite::from_image(image_handle), Canvas, HIGH_RES_LAYERS));
 
     commands.spawn((Camera2d, Msaa::Off, OuterCamera, HIGH_RES_LAYERS));
+    commands.spawn((
+        Sprite::from_color(BLACK, Vec2::splat(500.)),
+        HIGH_RES_LAYERS,
+        Transform::from_xyz(370., 0., 500.),
+    ));
+    commands.spawn((
+        Sprite::from_color(BLACK, Vec2::splat(500.)),
+        HIGH_RES_LAYERS,
+        Transform::from_xyz(-370., 0., 500.),
+    ));
+    commands.spawn((
+        Sprite::from_color(BLACK, Vec2::splat(500.)),
+        HIGH_RES_LAYERS,
+        Transform::from_xyz(0., 317.5, 500.),
+    ));
+    commands.spawn((
+        Sprite::from_color(BLACK, Vec2::splat(500.)),
+        HIGH_RES_LAYERS,
+        Transform::from_xyz(0., -317.5, 500.),
+    ));
 }
 /// Scales camera projection to fit the window (integer multiples only).
 fn fit_canvas(
@@ -273,7 +293,7 @@ fn fit_canvas(
     for window_resized in resize_messages.read() {
         let h_scale = window_resized.width / RES_WIDTH as f32;
         let v_scale = window_resized.height / RES_HEIGHT as f32;
-        projection.scale = 1. / h_scale.min(v_scale).round();
+        projection.scale = 1. / h_scale.min(v_scale);
     }
 }
 
