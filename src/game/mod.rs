@@ -1,19 +1,20 @@
 use bevy::prelude::*;
 
+mod clicker;
 pub mod money;
 
 #[derive(Component, Reflect, Debug)]
 #[reflect(Component)]
 struct SpinThing(f32);
 pub(super) fn plugin(app: &mut App) {
-    app.add_plugins(money::plugin);
+    app.add_plugins((money::plugin, clicker::plugin));
     app.add_systems(Startup, startup);
     app.add_systems(Update, (spin_things, jump_spin_thing_when_money_added));
 }
 fn startup(mut commands: Commands, asset_server: Res<AssetServer>) {
     commands.spawn((
         Sprite {
-            custom_size: Some(Vec2::splat(32.)),
+            custom_size: Some(Vec2::splat(18.)),
             image: asset_server.load("images/erm.png"),
             ..Default::default()
         },

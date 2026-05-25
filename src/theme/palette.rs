@@ -51,8 +51,8 @@ pub const HEADER_TEXT: Color = Color::Srgba(srgba_hex("#46425e"));
 /// #ffecf0
 pub const BUTTON_TEXT: Color = Color::Srgba(srgba_hex("#ffecf0"));
 
-/// #15788c
-pub const BUTTON_BACKGROUND: Color = Color::Srgba(srgba_hex("#15788c"));
+/// #ff949f
+pub const BUTTON_BACKGROUND: Color = Color::Srgba(srgba_hex("#ff949f"));
 
 /// #00b9be
 pub const BUTTON_HOVERED_BACKGROUND: Color = Color::Srgba(srgba_hex("#00b9be"));
@@ -62,8 +62,8 @@ pub const BUTTON_PRESSED_BACKGROUND: Color = Color::Srgba(srgba_hex("#3d4999"));
 /// #ffc4cf
 pub const BACKGROUND: Color = Color::Srgba(srgba_hex("#ffc4cf"));
 
-/// #ff6973
-pub const BACKGROUND_DARK: Color = Color::Srgba(srgba_hex("#ff6973"));
+/// #ffa4af
+pub const BACKGROUND_DARK: Color = Color::Srgba(srgba_hex("#ffa4af"));
 
 /// #ffeecc
 pub const MODAL_BACKGROUND: Color = Color::Srgba(srgba_hex("#ffeecc"));
