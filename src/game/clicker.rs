@@ -183,7 +183,7 @@ pub fn update_scroll_list(
             MouseScrollUnit::Line => ev.y.signum() * 5.,
             MouseScrollUnit::Pixel => ev.y.signum() * 5.,
         };
-        offset.0 += scroll_amount;
+        offset.0 -= scroll_amount;
         offset.0 = offset.0.clamp(-100., 100.); // Clamp the offset to prevent excessive scrolling
     }
 
