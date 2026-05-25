@@ -1,5 +1,7 @@
 use bevy::prelude::*;
 
+use crate::lerpedtransforms::LerpedTransform;
+
 mod clicker;
 pub mod money;
 
@@ -18,18 +20,21 @@ fn startup(mut commands: Commands, asset_server: Res<AssetServer>) {
             image: asset_server.load("images/erm.png"),
             ..Default::default()
         },
+        LerpedTransform::new(50.),
         Transform::from_rotation(Quat::from_axis_angle(Vec3::Z, 32.)),
         SpinThing(1.),
     ));
 }
 
 fn spin_things(
-    mut spin_things: Query<(&mut Transform, &mut SpinThing), With<SpinThing>>,
+    mut spin_things: Query<(&mut LerpedTransform, &mut SpinThing), With<SpinThing>>,
     time: Res<Time>,
 ) {
     for (mut transform, mut spin_thing) in &mut spin_things {
-        transform.rotate(Quat::from_axis_angle(Vec3::Z, time.delta_secs() * 5.));
-        transform.scale = Vec3::splat(spin_thing.0);
+        transform
+            .to
+            .rotate(Quat::from_axis_angle(Vec3::Z, time.delta_secs() * 5.));
+        transform.to.scale = Vec3::splat(spin_thing.0);
         spin_thing.0 = (spin_thing.0 - (1.0 * time.delta_secs())).max(1.0);
     }
 }

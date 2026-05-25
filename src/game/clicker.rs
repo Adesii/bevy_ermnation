@@ -11,6 +11,7 @@ use bevy::{
 
 use crate::{
     HIGH_RES_LAYERS, InGameCamera, LOW_RES_LAYERS, LeftPanel, RES_HEIGHT, RES_WIDTH,
+    lerpedtransforms::LerpedTransform,
     theme::palette::{BACKGROUND_DARK, BUTTON_BACKGROUND, BUTTON_TEXT},
 };
 
@@ -97,6 +98,10 @@ fn clicker_widgets_spawn_system(
                 },
                 Visibility::Hidden,
                 ScrollingList,
+                LerpedTransform {
+                    speed: 10.,
+                    ..Default::default()
+                },
                 Transform::from_translation(Vec3::new(0., (-(29. / 2.) * 8.) + 61., 100.)),
                 LOW_RES_LAYERS,
             ))
@@ -175,7 +180,7 @@ pub struct ScrollOffset(pub f32);
 pub fn update_scroll_list(
     mut scroll_evr: MessageReader<MouseWheel>,
     mut offset: ResMut<ScrollOffset>,
-    mut query: Query<(&ScrollingList, &mut Transform, &Children)>,
+    mut query: Query<(&ScrollingList, &mut LerpedTransform, &Children)>,
 ) {
     for ev in scroll_evr.read() {
         // Adjust for smooth pixel-based scrolling on trackpads or line-based scrolling on wheels
@@ -189,11 +194,13 @@ pub fn update_scroll_list(
 
     // Apply the offset to all children in the scrolling list
     for (_, mut transform, _) in &mut query.iter_mut() {
-        if transform.translation.y + offset.0 > 56. || transform.translation.y + offset.0 < -56. {
+        if transform.to.translation.y + offset.0 > 56.
+            || transform.to.translation.y + offset.0 < -56.
+        {
             offset.0 = 0.;
             continue;
         }
-        transform.translation.y += offset.0;
+        transform.to.translation.y += offset.0;
     }
 
     offset.0 = 0.; // Reset offset after applying

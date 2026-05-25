@@ -8,6 +8,7 @@ mod audio;
 #[cfg(feature = "dev")]
 mod dev_tools;
 mod game;
+mod lerpedtransforms;
 mod theme;
 
 use bevy::{
@@ -66,6 +67,7 @@ impl Plugin for AppPlugin {
             #[cfg(feature = "dev")]
             dev_tools::plugin,
             theme::plugin,
+            lerpedtransforms::plugin,
         ));
 
         // Order new `AppSystems` variants by adding them here:
