@@ -180,8 +180,8 @@ pub fn update_scroll_list(
     for ev in scroll_evr.read() {
         // Adjust for smooth pixel-based scrolling on trackpads or line-based scrolling on wheels
         let scroll_amount = match ev.unit {
-            MouseScrollUnit::Line => ev.y * 2.0,
-            MouseScrollUnit::Pixel => ev.y,
+            MouseScrollUnit::Line => ev.y.signum() * 5.,
+            MouseScrollUnit::Pixel => ev.y.signum() * 5.,
         };
         offset.0 += scroll_amount;
         offset.0 = offset.0.clamp(-100., 100.); // Clamp the offset to prevent excessive scrolling
