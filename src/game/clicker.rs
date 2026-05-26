@@ -1,18 +1,13 @@
 use bevy::{
-    color::palettes::css::BLACK,
-    core_pipeline::core_2d::graph::Node2d,
     input::mouse::{MouseScrollUnit, MouseWheel},
     log,
-    picking::hover::HoverMap,
     prelude::*,
-    reflect::Enum,
-    ui::ui_surface::LayoutNode,
 };
 
 use crate::{
-    HIGH_RES_LAYERS, InGameCamera, LOW_RES_LAYERS, LeftPanel, RES_HEIGHT, RES_WIDTH,
+    HIGH_RES_LAYERS, LOW_RES_LAYERS, LeftPanel, RES_HEIGHT,
     lerpedtransforms::LerpedTransform,
-    theme::palette::{BACKGROUND_DARK, BUTTON_BACKGROUND, BUTTON_TEXT},
+    theme::palette::{BACKGROUND_DARK, BUTTON_BACKGROUND},
 };
 
 pub(super) fn plugin(app: &mut App) {
@@ -116,7 +111,7 @@ fn clicker_widgets_spawn_system(
                 custom_size: Some(Vec2::new(leftPanel.2.custom_size.unwrap().x, 8.)),
                 ..Default::default()
             },
-            Transform::from_translation(Vec3::new(0., (RES_HEIGHT as f32 / 2.), 201.)),
+            Transform::from_translation(Vec3::new(0., RES_HEIGHT as f32 / 2. , 201.)),
             HIGH_RES_LAYERS,
         ));
         parent.spawn((

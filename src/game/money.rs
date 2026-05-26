@@ -1,16 +1,8 @@
-use bevy::camera::RenderTarget;
-use bevy::camera::primitives::Aabb;
-use bevy::camera::visibility::RenderLayers;
-use bevy::color::palettes::css::{BLACK, WHITE};
-use bevy::ecs::system::IntoResult;
-use bevy::math::VectorSpace;
 use bevy::sprite::Text2dShadow;
-use bevy::ui::prelude::*;
-use bevy::window::PrimaryWindow;
 use bevy::{log, prelude::*};
 
 use crate::theme::palette::{BUTTON_TEXT, LABEL_TEXT};
-use crate::{HIGH_RES_LAYERS, InGameCamera, InGameCameraCoords, OuterCamera, theme};
+use crate::{HIGH_RES_LAYERS, OuterCamera};
 
 #[derive(Component, Reflect, Debug)]
 #[reflect(Component)]

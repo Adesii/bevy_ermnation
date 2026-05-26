@@ -16,7 +16,6 @@ use bevy::{
     camera::{RenderTarget, visibility::RenderLayers},
     color::palettes::css::BLACK,
     image::ImageSamplerDescriptor,
-    log,
     prelude::*,
     render::render_resource::{
         Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
